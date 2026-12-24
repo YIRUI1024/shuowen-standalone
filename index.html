@@ -1,0 +1,3054 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>說文解字｜團康遊戲產生器</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;700;900&family=Chocolate+Classical+Sans&family=Huninn&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f2f9f7;
+      --surface: #ffffff;
+      --accent-50: #effaf7;
+      --accent-100: #dff4ef;
+      --accent-200: #bfe8df;
+      --accent-300: #93d4c7;
+      --accent-500: #3ba696;
+      --accent-600: #2b8679;
+      --ink: #2c3334;
+      --glyph: #3a3d3e;
+      --muted: #667573;
+      --border: #d5e5e2;
+      --coral: #e06c5a;
+      --coral-bg: #fdf1ef;
+      --amber: #d48a29;
+      --shadow: 0 8px 28px rgba(32, 82, 74, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 10% 12%, rgba(182, 232, 222, 0.36) 0 180px, transparent 181px),
+        radial-gradient(circle at 92% 88%, rgba(182, 232, 222, 0.3) 0 220px, transparent 221px),
+        linear-gradient(var(--bg), var(--bg));
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent-500), var(--accent-600));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(59, 166, 150, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 19px;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      font-size: 11.5px;
+      color: var(--muted);
+      background: var(--accent-50);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+    }
+
+    /* Main 3-column workspace */
+    .workspace {
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+      display: grid;
+      grid-template-columns: 230px minmax(350px, 440px) 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 1240px) {
+      .workspace {
+        grid-template-columns: 1fr 1fr;
+      }
+      .bank-panel {
+        grid-column: 1 / -1;
+      }
+      .bank-list {
+        flex-direction: row !important;
+        overflow-x: auto;
+        max-height: none !important;
+        padding-bottom: 4px;
+      }
+      .bank-item {
+        min-width: 190px;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--accent-600);
+      letter-spacing: 0.04em;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.14s;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--accent-500);
+      background: var(--accent-50);
+      color: var(--accent-600);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-500), var(--accent-600));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 12px rgba(43, 134, 121, 0.24);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #32998a, #24776b);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .btn-stage {
+      background: linear-gradient(135deg, #273746, #1d5b54);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(29, 91, 84, 0.28);
+    }
+
+    .btn-stage:hover:not(:disabled) {
+      background: linear-gradient(135deg, #1f2d3a, #174943);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .btn-coral {
+      background: var(--coral);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .btn-coral:hover:not(:disabled) {
+      background: #cb5947;
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .btn-xs {
+      padding: 3px 7px;
+      font-size: 11px;
+      border-radius: 7px;
+    }
+
+    /* Question Bank Panel */
+    .bank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 60vh;
+      overflow-y: auto;
+      padding-right: 2px;
+      margin-bottom: 10px;
+    }
+
+    .bank-item {
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 10px;
+      background: #fbfefe;
+      cursor: pointer;
+      transition: all 0.14s;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bank-item:hover {
+      border-color: var(--accent-300);
+      background: var(--accent-50);
+    }
+
+    .bank-item.active {
+      border-color: var(--accent-500);
+      background: #e6f7f3;
+      box-shadow: 0 0 0 2px rgba(59, 166, 150, 0.14);
+    }
+
+    .bank-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .bank-idx {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent-600);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1px 6px;
+    }
+
+    .bank-phrase {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+    }
+
+    .bank-sub {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .bank-item-actions {
+      display: flex;
+      gap: 2px;
+    }
+
+    .icon-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 5px;
+      padding: 2px 4px;
+      font-size: 12px;
+      line-height: 1;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      background: rgba(59, 166, 150, 0.15);
+      color: var(--accent-600);
+    }
+
+    .icon-btn.danger:hover:not(:disabled) {
+      background: var(--coral-bg);
+      color: var(--coral);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .bank-tools {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    /* Inputs */
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      min-width: 0;
+      border-radius: 11px;
+      border: 2px solid var(--border);
+      color: var(--ink);
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      border-color: var(--accent-500);
+      box-shadow: 0 0 0 3px rgba(59, 166, 150, 0.14);
+    }
+
+    #phraseInput {
+      flex: 1;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      padding: 9px 12px;
+    }
+
+    #hintInput {
+      width: 100%;
+      font-size: 13px;
+      padding: 7px 10px;
+      border-width: 1.5px;
+      margin-top: 8px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--accent-50);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 6px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s;
+      white-space: nowrap;
+    }
+
+    .segmented button.active {
+      background: #fff;
+      color: var(--accent-600);
+      box-shadow: 0 2px 6px rgba(32, 82, 74, 0.1);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 0;
+    }
+
+    .hint-box {
+      background: var(--accent-50);
+      border: 1px dashed var(--accent-300);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: #415955;
+      margin-bottom: 10px;
+    }
+
+    .char-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 55vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .char-card {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px;
+      background: #fbfefe;
+    }
+
+    .char-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .char-head-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .char-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .char-big {
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .char-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .comp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+      gap: 7px;
+    }
+
+    .comp-item {
+      border: 2px solid var(--border);
+      border-radius: 11px;
+      background: #fff;
+      padding: 5px 4px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: all 0.14s;
+      position: relative;
+      user-select: none;
+    }
+
+    .comp-item:hover {
+      border-color: var(--accent-300);
+      background: var(--accent-50);
+    }
+
+    .comp-item.selected {
+      border-color: var(--accent-500);
+      background: #e6f7f3;
+      box-shadow: 0 0 0 2px rgba(59, 166, 150, 0.16);
+    }
+
+    .comp-check {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      border: 1.5px solid #bfd3cf;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      color: #fff;
+      font-weight: 900;
+    }
+
+    .comp-item.selected .comp-check {
+      background: var(--accent-500);
+      border-color: var(--accent-500);
+    }
+
+    .comp-thumb {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+    }
+
+    .comp-thumb svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .comp-label {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-weight: 700;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .comp-btns {
+      display: flex;
+      gap: 3px;
+      width: 100%;
+    }
+
+    .comp-btn {
+      flex: 1;
+      border: 1px solid var(--border);
+      background: #f8fcfb;
+      color: var(--ink);
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 2px;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: all 0.12s;
+    }
+
+    .comp-btn:hover:not(:disabled) {
+      background: var(--accent-100);
+      border-color: var(--accent-300);
+      color: var(--accent-600);
+    }
+
+    .comp-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Right Canvas Panel */
+    .stage-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .font-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      width: 100%;
+    }
+
+    @media (max-width: 560px) {
+      .font-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .font-chip {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 5px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1px;
+      transition: all 0.14s;
+      font-family: inherit;
+    }
+
+    .font-chip:hover {
+      border-color: var(--accent-300);
+      background: var(--accent-50);
+    }
+
+    .font-chip.active {
+      border-color: var(--accent-500);
+      background: #e6f7f3;
+      color: var(--accent-600);
+      box-shadow: 0 0 0 2px rgba(59, 166, 150, 0.16);
+    }
+
+    .font-chip-sample {
+      font-size: 17px;
+      line-height: 1.25;
+      color: var(--glyph);
+    }
+
+    .font-chip-name {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .font-chip.active .font-chip-name {
+      color: var(--accent-600);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tool-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      background: var(--accent-50);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-pill input {
+      accent-color: var(--accent-500);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .slider-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .slider-wrap input[type="range"] {
+      width: 72px;
+      accent-color: var(--accent-500);
+    }
+
+    .theme-swatches {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1.5px var(--border);
+      cursor: pointer;
+      transition: transform 0.14s, box-shadow 0.14s;
+      padding: 0;
+    }
+
+    .swatch:hover { transform: scale(1.1); }
+    .swatch.active {
+      box-shadow: 0 0 0 2.5px var(--accent-600);
+      transform: scale(1.1);
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      max-width: 660px;
+      margin: 0 auto;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid #cce7e2;
+      box-shadow: 0 12px 32px rgba(42, 99, 90, 0.11);
+      background: #fff;
+    }
+
+    #puzzleSvg {
+      width: 100%;
+      height: auto;
+      display: block;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .piece-group {
+      cursor: grab;
+      transition: filter 0.12s;
+    }
+
+    .piece-group:hover {
+      filter: drop-shadow(0 0 6px rgba(59, 166, 150, 0.55));
+    }
+
+    .piece-group.dragging {
+      cursor: grabbing;
+      filter: drop-shadow(0 6px 12px rgba(43, 134, 121, 0.35));
+    }
+
+    .export-bar {
+      background: var(--accent-50);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .answer-strip {
+      max-width: 660px;
+      width: 100%;
+      margin: 0 auto;
+      background: var(--accent-50);
+      border: 1px solid var(--accent-200);
+      border-radius: 14px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .answer-char {
+      font-size: 28px;
+      font-weight: 900;
+      padding: 3px 12px;
+      border-radius: 10px;
+      background: #fff;
+      border: 2px solid var(--border);
+    }
+
+    .loading-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.86);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--accent-600);
+      z-index: 10;
+    }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 4px solid var(--accent-100);
+      border-top-color: var(--accent-500);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ================= FULLSCREEN PROJECTOR / STAGE MODE ================= */
+    .stage-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: linear-gradient(155deg, #f1faf8 0%, #e5f4f1 55%, #edf6f9 100%);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 22px 16px;
+      overflow: hidden;
+    }
+
+    .stage-overlay.open {
+      display: flex;
+    }
+
+    .stage-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      z-index: 5;
+    }
+
+    .stage-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stage-badge {
+      background: #fff;
+      border: 2px solid var(--accent-200);
+      color: var(--accent-600);
+      font-weight: 900;
+      font-size: 16px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      box-shadow: 0 3px 10px rgba(32, 82, 74, 0.08);
+    }
+
+    .stage-hint-pill {
+      background: #fff7e6;
+      border: 2px solid #f2d49a;
+      color: #9e6314;
+      font-weight: 800;
+      font-size: 15px;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    /* Timer widget */
+    .timer-widget {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 2px solid var(--accent-200);
+      border-radius: 999px;
+      padding: 5px 12px;
+      box-shadow: 0 4px 16px rgba(32, 82, 74, 0.1);
+    }
+
+    .timer-widget.warn {
+      border-color: #f0a254;
+      background: #fff8ef;
+    }
+
+    .timer-widget.urgent {
+      border-color: var(--coral);
+      background: var(--coral-bg);
+      animation: pulseUrgent 0.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes pulseUrgent {
+      from { transform: scale(1); }
+      to { transform: scale(1.035); }
+    }
+
+    .timer-display {
+      font-size: 28px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      min-width: 88px;
+      text-align: center;
+      color: var(--ink);
+      letter-spacing: 0.04em;
+    }
+
+    .timer-widget.urgent .timer-display {
+      color: var(--coral);
+    }
+
+    .timer-presets {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .timer-preset-btn {
+      border: 1px solid var(--border);
+      background: var(--accent-50);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .timer-preset-btn:hover,
+    .timer-preset-btn.active {
+      background: var(--accent-500);
+      color: #fff;
+      border-color: var(--accent-500);
+    }
+
+    /* Scoreboard */
+    .scoreboard {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .team-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 3px 8px 3px 10px;
+      box-shadow: 0 3px 10px rgba(32, 82, 74, 0.08);
+    }
+
+    .team-pill.red { border-color: #f0a4a4; }
+    .team-pill.blue { border-color: #9ec5ee; }
+
+    .team-name {
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 2px 3px;
+      border-radius: 4px;
+    }
+
+    .team-pill.red .team-name { color: #c74747; }
+    .team-pill.blue .team-name { color: #2f6cb0; }
+
+    .team-score {
+      font-size: 20px;
+      font-weight: 900;
+      min-width: 24px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .score-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--accent-50);
+      color: var(--ink);
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      line-height: 1;
+    }
+
+    .score-btn:hover { background: var(--accent-100); }
+
+    /* Center Stage Card */
+    .stage-center {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      position: relative;
+    }
+
+    .stage-timer-bar-wrap {
+      width: min(68vh, 88vw, 680px);
+      height: 8px;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .stage-timer-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent-500), #6cd1c2);
+      transition: width 0.2s linear, background 0.3s;
+    }
+
+    .stage-timer-bar.warn { background: linear-gradient(90deg, #f0a254, #f5c369); }
+    .stage-timer-bar.urgent { background: linear-gradient(90deg, #dc4c3e, #f07e6e); }
+
+    .stage-card-wrap {
+      position: relative;
+      height: min(68vh, 82vw);
+      width: min(68vh, 82vw);
+      max-height: 680px;
+      max-width: 680px;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 18px 48px rgba(32, 82, 74, 0.16);
+      background: #fff;
+    }
+
+    .stage-card-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .stage-reveal-banner {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(20px) scale(0.92);
+      opacity: 0;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.96);
+      border: 3px solid var(--accent-300);
+      border-radius: 18px;
+      padding: 10px 20px;
+      box-shadow: 0 14px 36px rgba(20, 62, 56, 0.22);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.38s cubic-bezier(0.22, 1.35, 0.36, 1), opacity 0.28s ease;
+    }
+
+    .stage-reveal-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    .stage-reveal-char {
+      font-size: clamp(32px, 5vh, 52px);
+      font-weight: 900;
+      padding: 4px 14px;
+      border-radius: 12px;
+      background: #fff;
+      border: 3px solid var(--border);
+      line-height: 1.1;
+    }
+
+    .stage-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      z-index: 5;
+    }
+
+    .stage-btn {
+      padding: 10px 18px;
+      font-size: 15px;
+      border-radius: 12px;
+      font-weight: 800;
+    }
+
+    .stage-shortcuts {
+      width: 100%;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 46, 42, 0.48);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 250;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: 20px;
+      width: min(700px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 64px rgba(15, 42, 38, 0.25);
+      padding: 20px 22px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h2 { margin: 0; font-size: 18px; }
+
+    .modal-body {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 640px) {
+      .modal-body { grid-template-columns: 1fr; }
+    }
+
+    .stroke-board {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      background: #fbfefe;
+      padding: 10px;
+    }
+
+    .stroke-board svg { width: 100%; height: auto; display: block; }
+    .stroke-hit { cursor: pointer; transition: opacity 0.12s; }
+    .stroke-hit:hover { opacity: 0.78; }
+
+    .preview-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      background: #fbfefe;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .preview-box-title { font-size: 12px; font-weight: 800; margin-bottom: 6px; }
+    .preview-box svg {
+      width: 96px; height: 96px; margin: 0 auto; display: block;
+      background: #fff; border-radius: 8px; border: 1px dashed var(--border);
+    }
+
+    .modal-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .font-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .font-compare-card {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: #fbfefe;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .font-compare-card:hover {
+      border-color: var(--accent-300);
+      background: var(--accent-50);
+    }
+
+    .font-compare-card.active {
+      border-color: var(--accent-500);
+      background: #e8f8f4;
+      box-shadow: 0 0 0 3px rgba(59, 166, 150, 0.15);
+    }
+
+    .font-compare-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .font-compare-title { font-size: 14px; font-weight: 800; }
+    .font-compare-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-100);
+      color: var(--accent-600);
+    }
+
+    .font-compare-sample {
+      font-size: 32px;
+      letter-spacing: 0.14em;
+      color: var(--glyph);
+      text-align: center;
+      background: #fff;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px 8px;
+      line-height: 1.3;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(34, 52, 50, 0.94);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 400;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-icon">拆</div>
+      <div>
+        <h1>說文解字｜團康遊戲產生器</h1>
+        <p class="brand-sub">自由拆細・合併・手動筆畫分割・9 種字體・PNG 高清下載・全螢幕投影計時揭曉</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span class="status-pill" id="dictStats">字典載入中…</span>
+      <button id="openStageBtn" class="btn btn-stage">📺 全螢幕投影模式</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- COL 1: Question Bank -->
+    <aside class="panel bank-panel">
+      <h2 class="section-title">
+        <span>題目清單</span>
+        <span id="bankCount" style="font-size:11.5px;color:var(--muted);">0 題</span>
+      </h2>
+      <div id="bankList" class="bank-list"></div>
+      <div class="bank-tools">
+        <button id="addQuestionBtn" class="btn btn-sm btn-primary" style="grid-column:1 / -1;">＋ 新增題目</button>
+        <button id="exportBankBtn" class="btn btn-sm" title="將全部題目與拆法匯出備份">備份題庫</button>
+        <button id="importBankBtn" class="btn btn-sm" title="匯入先前備份的 JSON 題庫">匯入題庫</button>
+        <button id="batchExportBtn" class="btn btn-sm" style="grid-column:1 / -1;" title="一次下載所有題目的題目圖 PNG">📦 批次下載全部題目圖</button>
+      </div>
+      <input type="file" id="importBankFile" accept=".json,application/json" class="hidden" />
+    </aside>
+
+    <!-- COL 2: Character Decomposition & Fine-Tuning Editor -->
+    <section class="panel">
+      <h2 class="section-title">
+        <span>1. 編輯目前題目</span>
+        <span id="totalPiecesBadge" style="font-size:11.5px;color:var(--muted);">共 0 部件</span>
+      </h2>
+      <div class="input-row">
+        <input id="phraseInput" type="text" placeholder="輸入文字，如：限時心動" maxlength="16" />
+        <button id="generateBtn" class="btn btn-primary">套用拆字</button>
+      </div>
+      <input id="hintInput" type="text" placeholder="選填：投影提示（例如：四字成語、動物、電視節目）" maxlength="30" />
+
+      <div class="divider"></div>
+
+      <h2 class="section-title"><span>2. 預設拆分細度</span></h2>
+      <div class="segmented" id="levelControl">
+        <button data-level="coarse">粗拆（1層）</button>
+        <button data-level="medium" class="active">適中（建議）</button>
+        <button data-level="fine">細拆（最深層）</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <h2 class="section-title"><span>3. 個別調整部件（拆細 / 合併）</span></h2>
+      <div class="hint-box">
+        • <strong>不夠細</strong>：按「<strong>✂ 拆細</strong>」再拆一層，或「<strong>手動</strong>」任選筆畫切開。<br/>
+        • <strong>太細</strong>：點選同字 <strong>2 個以上部件</strong> → 按「<strong>🔗 合併選取</strong>」。
+      </div>
+      <div id="charList" class="char-list"></div>
+    </section>
+
+    <!-- COL 3: Live Canvas, Font Gallery, Themes & PNG Export -->
+    <section class="panel stage-panel">
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:12.5px;font-weight:800;color:var(--accent-600);">字體風格（含標楷與多種圓體／黑體）</span>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="theme-swatches" id="themeSwatches" title="切換題目框配色主題"></div>
+            <button id="openCompareBtn" class="btn btn-sm">🔍 放大比較字體</button>
+          </div>
+        </div>
+        <div id="fontGrid" class="font-grid"></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="tool-group">
+          <div class="segmented" id="layoutControl" style="grid-template-columns: repeat(2, auto);">
+            <button data-layout="scatter" class="active">隨機散落</button>
+            <button data-layout="grid">整齊排列</button>
+          </div>
+          <label class="toggle-pill">
+            <input type="checkbox" id="rotateToggle" />
+            微幅旋轉
+          </label>
+          <label class="toggle-pill">
+            <input type="checkbox" id="colorHintToggle" />
+            依原字著色
+          </label>
+          <label class="toggle-pill">
+            <input type="checkbox" id="showAnswerToggle" />
+            顯示解答
+          </label>
+          <label class="toggle-pill" id="fontBoldWrap">
+            <input type="checkbox" id="fontBoldToggle" checked />
+            粗體
+          </label>
+          <label class="toggle-pill" id="fontFitWrap" title="微調部件長寬比例，讓它更貼近原本在字裡的比例">
+            <input type="checkbox" id="fontFitToggle" checked />
+            貼合比例
+          </label>
+          <label class="slider-wrap hidden" id="strokeWidthWrap">
+            粗細
+            <input type="range" id="strokeWidthSlider" min="40" max="92" step="2" value="66" />
+            <span id="strokeWidthVal">66</span>
+          </label>
+        </div>
+        <button id="shuffleBtn" class="btn btn-sm">🔀 重新洗牌</button>
+      </div>
+
+      <div class="canvas-shell">
+        <div id="loadingOverlay" class="loading-overlay hidden">
+          <div class="spinner"></div>
+          <div id="loadingText">正在載入文字筆畫資料…</div>
+        </div>
+        <svg id="puzzleSvg" viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <div id="answerStrip" class="answer-strip hidden"></div>
+
+      <!-- Dedicated PNG Export Bar -->
+      <div class="export-bar">
+        <label class="toggle-pill" style="background:#fff;" title="匯出 PNG 時只保留部件，不含底色與邊框，方便直接貼進 PPT／Canva">
+          <input type="checkbox" id="transparentBgToggle" />
+          透明底 PNG
+        </label>
+        <div class="tool-group">
+          <button id="copyPngBtn" class="btn btn-sm">📋 複製圖片</button>
+          <button id="exportAnswerPngBtn" class="btn btn-sm">📥 下載解答圖 PNG</button>
+          <button id="exportPngBtn" class="btn btn-primary btn-sm">📥 下載題目圖 PNG</button>
+        </div>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);text-align:center;">
+        畫布上的部件可直接滑鼠拖曳調整位置 ｜ 所有題目與手動拆法自動儲存在本機瀏覽器
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FULLSCREEN STAGE / PROJECTOR MODE ================= -->
+  <div id="stageOverlay" class="stage-overlay" role="dialog" aria-label="全螢幕投影模式">
+    <div class="stage-topbar">
+      <div class="stage-info">
+        <span id="stageIndexBadge" class="stage-badge">第 1 / 1 題</span>
+        <span id="stageHintBadge" class="stage-hint-pill hidden"></span>
+      </div>
+
+      <div class="timer-widget" id="timerWidget">
+        <span id="timerDisplay" class="timer-display">01:00</span>
+        <button id="timerStartBtn" class="btn btn-sm btn-primary">▶ 開始</button>
+        <button id="timerResetBtn" class="btn btn-sm">↺</button>
+        <div class="timer-presets">
+          <button class="timer-preset-btn" data-sec="30">30s</button>
+          <button class="timer-preset-btn active" data-sec="60">60s</button>
+          <button class="timer-preset-btn" data-sec="90">90s</button>
+          <button class="timer-preset-btn" data-sec="120">120s</button>
+        </div>
+        <button id="soundToggleBtn" class="btn btn-sm" title="開啟／關閉音效">🔊</button>
+      </div>
+
+      <div class="scoreboard">
+        <div class="team-pill red">
+          <span class="team-name" id="teamAName" title="點擊更改隊名">紅隊</span>
+          <button class="score-btn" data-team="a" data-delta="-1">−</button>
+          <span class="team-score" id="teamAScore">0</span>
+          <button class="score-btn" data-team="a" data-delta="1">＋</button>
+        </div>
+        <div class="team-pill blue">
+          <span class="team-name" id="teamBName" title="點擊更改隊名">藍隊</span>
+          <button class="score-btn" data-team="b" data-delta="-1">−</button>
+          <span class="team-score" id="teamBScore">0</span>
+          <button class="score-btn" data-team="b" data-delta="1">＋</button>
+        </div>
+        <button id="nativeFsBtn" class="btn btn-sm" title="切換瀏覽器全螢幕">⛶</button>
+        <button id="closeStageBtn" class="btn btn-sm">✕ 返回編輯</button>
+      </div>
+    </div>
+
+    <div class="stage-center">
+      <div class="stage-timer-bar-wrap">
+        <div id="stageTimerBar" class="stage-timer-bar"></div>
+      </div>
+      <div class="stage-card-wrap">
+        <svg id="stageSvg" viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="stageRevealBanner" class="stage-reveal-banner"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="stage-bottom">
+        <button id="stagePrevBtn" class="btn stage-btn">◀ 上一題</button>
+        <button id="stageShuffleBtn" class="btn stage-btn">🔀 洗牌</button>
+        <button id="stageColorHintBtn" class="btn stage-btn">🎨 著色提示</button>
+        <button id="stageRevealBtn" class="btn btn-coral stage-btn">✨ 揭曉答案</button>
+        <button id="stageNextBtn" class="btn btn-primary stage-btn">下一題 ▶</button>
+      </div>
+      <div class="stage-shortcuts">
+        快捷鍵：Space 開始／暫停計時 ｜ Enter 揭曉答案 ｜ H 著色提示 ｜ ← / → 切換題目 ｜ S 洗牌 ｜ Esc 離開投影
+      </div>
+    </div>
+  </div>
+
+  <!-- Font Compare Modal -->
+  <div id="compareModal" class="modal-backdrop">
+    <div class="modal" style="width:min(880px, 100%);">
+      <div class="modal-head">
+        <h2>字體風格大圖比較（點選即可套用）</h2>
+        <button id="closeCompareBtn" class="btn btn-sm">✕ 關閉</button>
+      </div>
+      <div class="hint-box">以下使用您目前題目與常用部首示範，直接比較最適合團康投影的字體！</div>
+      <div id="fontCompareGrid" class="font-compare-grid"></div>
+    </div>
+  </div>
+
+  <!-- Manual Stroke Split Modal -->
+  <div id="splitModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">手動筆畫拆分</h2>
+        <button id="closeModalBtn" class="btn btn-sm">✕ 關閉</button>
+      </div>
+      <div class="hint-box">
+        點擊筆畫可切換歸屬：<strong style="color:#2b8679;">藍綠色＝A 組（保留）</strong>、
+        <strong style="color:#e06c5a;">橘紅色＝B 組（拆出來）</strong>。
+      </div>
+      <div class="modal-body">
+        <div class="stroke-board">
+          <svg id="modalStrokeSvg" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+        <div>
+          <div class="preview-box">
+            <div class="preview-box-title" style="color:#2b8679;">A 組預覽（<span id="countA">0</span> 畫）</div>
+            <svg id="previewSvgA" viewBox="0 0 1024 1024"></svg>
+          </div>
+          <div class="preview-box">
+            <div class="preview-box-title" style="color:#e06c5a;">B 組預覽（<span id="countB">0</span> 畫）</div>
+            <svg id="previewSvgB" viewBox="0 0 1024 1024"></svg>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button id="splitHalfBtn" class="btn btn-sm" style="flex:1;">前半 / 後半</button>
+            <button id="invertSplitBtn" class="btn btn-sm" style="flex:1;">A / B 對調</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span id="modalWarn" style="font-size:12px;color:#a94435;font-weight:700;"></span>
+        <div style="display:flex;gap:8px;">
+          <button id="cancelSplitBtn" class="btn">取消</button>
+          <button id="confirmSplitBtn" class="btn btn-coral">確認拆成 2 個部件</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="./decomp_data.js"></script>
+  <script>
+    (() => {
+      const DECOMP = window.DECOMP_DATA || {};
+      const STORAGE_KEY = 'swjz_app_state_v1';
+      const BINARY_OPS = new Set(['⿰','⿱','⿴','⿵','⿶','⿷','⿸','⿹','⿺','⿻']);
+      const TERNARY_OPS = new Set(['⿲','⿳']);
+      const PALETTE = [
+        '#2b8679', '#d96b43', '#3b73b9', '#9b59b6', '#c78a1b',
+        '#c24872', '#4c8c4a', '#2c93a8', '#7d6352', '#5b67ca'
+      ];
+
+      // Card Themes
+      const THEMES = {
+        mint:   { name: '薄荷綠', bg: '#f7fcfb', grid: '#e5f4f1', dot: '#d9f0eb', blob: '#e2f4f0', outer: '#9ad4cb', inner: '#c8ebe5', glyph: '#3a3d3e' },
+        sky:    { name: '天空藍', bg: '#f4f9fd', grid: '#e1eff9', dot: '#d2e8f8', blob: '#dceefa', outer: '#8fc0e6', inner: '#c4e0f5', glyph: '#333b42' },
+        apricot:{ name: '暖杏橘', bg: '#fffaf4', grid: '#f6eadb', dot: '#f5e1c8', blob: '#fae9d4', outer: '#e8b982', inner: '#f3d9b8', glyph: '#403830' },
+        pink:   { name: '櫻花粉', bg: '#fff7f9', grid: '#f7e4ea', dot: '#f7d8e2', blob: '#fce3eb', outer: '#e4a2b8', inner: '#f3cad8', glyph: '#403438' },
+        clean:  { name: '極簡白', bg: '#ffffff', grid: 'transparent', dot: 'transparent', blob: 'transparent', outer: '#d5dde0', inner: 'transparent', glyph: '#2d3133' }
+      };
+
+      // Font Presets (9 crisp options including BiauKai vector!)
+      const FONT_PRESETS = [
+        { id: 'goround',   name: '昭源圓體',   tag: '參考圖風 ★', family: '"Chiron GoRound TC", "Huninn", "Microsoft JhengHei", sans-serif', normalWeight: '500', boldWeight: '700', supportsBold: true,  mode: 'font',    loadFont: 'Chiron GoRound TC' },
+        { id: 'huninn',    name: '粉圓體',     tag: '可愛圓潤',   family: '"Huninn", "Chiron GoRound TC", "Microsoft JhengHei", sans-serif', normalWeight: '400', boldWeight: '400', supportsBold: false, mode: 'font',    loadFont: 'Huninn' },
+        { id: 'jhenghei',  name: '微軟正黑體', tag: '標準內建',   family: '"Microsoft JhengHei", "微軟正黑體", "Noto Sans TC", sans-serif',  normalWeight: '400', boldWeight: '700', supportsBold: true,  mode: 'font',    loadFont: null },
+        { id: 'notosans',  name: '思源黑體',   tag: '俐落黑體',   family: '"Noto Sans TC", "Microsoft JhengHei", sans-serif',                normalWeight: '500', boldWeight: '900', supportsBold: true,  mode: 'font',    loadFont: 'Noto Sans TC' },
+        { id: 'notoserif', name: '思源宋體',   tag: '印刷明體',   family: '"Noto Serif TC", "PMingLiU", serif',                              normalWeight: '500', boldWeight: '900', supportsBold: true,  mode: 'font',    loadFont: 'Noto Serif TC' },
+        { id: 'chocolate', name: '巧克力黑體', tag: '復古幾何',   family: '"Chocolate Classical Sans", "Noto Sans TC", sans-serif',          normalWeight: '400', boldWeight: '400', supportsBold: false, mode: 'font',    loadFont: 'Chocolate Classical Sans' },
+        { id: 'ultrablack',name: '思源超粗黑', tag: '海報超粗',   family: '"Noto Sans TC", "Microsoft JhengHei", sans-serif',                normalWeight: '900', boldWeight: '900', supportsBold: false, mode: 'font',    loadFont: 'Noto Sans TC' },
+        { id: 'filled',    name: '楷體實心',   tag: '原標楷筆畫', family: '"DFKai-SB", "BiauKai", "標楷體", serif',                        mode: 'filled',  supportsBold: false, loadFont: null },
+        { id: 'rounded',   name: '手寫線條',   tag: '筆畫切片',   family: '',                                                                mode: 'rounded', supportsBold: false, loadFont: null }
+      ];
+
+      const FONT_CHAR_ALIAS = {
+        '⺼':'月','⺝':'月','⺟':'母','⻌':'辶','⻏':'阝','⻖':'阝','⺈':'𠂊','⺍':'⺌',
+        '⺕':'彐','⺖':'忄','⺘':'扌','⺙':'攵','⺡':'氵','⺣':'灬','⺤':'爫','⺨':'犭',
+        '⺫':'罒','⺭':'礻','⺹':'耂','⻂':'衤','⻗':'雨','⻝':'飠','⻠':'飠','⻢':'馬',
+        '⻥':'魚','⻦':'鳥'
+      };
+
+      const el = (id) => document.getElementById(id);
+      const glyphCache = new Map();
+      const fontGlyphCache = new Map();
+      const measureCanvas = document.createElement('canvas');
+      measureCanvas.width = 400; measureCanvas.height = 400;
+      const measureCtx = measureCanvas.getContext('2d', { willReadFrequently: true });
+
+      // Default starter deck
+      const DEFAULT_QUESTIONS = [
+        { id: 'q1', phrase: '能動時限', hint: '四字詞語（範例題）', level: 'medium', seed: 4218 },
+        { id: 'q2', phrase: '說文解字', hint: '遊戲名稱', level: 'medium', seed: 9173 },
+        { id: 'q3', phrase: '限時心動', hint: '四字詞語', level: 'medium', seed: 6321 },
+        { id: 'q4', phrase: '團康遊戲', hint: '活動類型', level: 'medium', seed: 2849 }
+      ];
+
+      const state = {
+        questions: [],
+        activeQId: null,
+        style: 'goround',
+        theme: 'mint',
+        layout: 'scatter',
+        rotate: false,
+        strokeWidth: 66,
+        fontBold: true,
+        fontFit: true,
+        colorHint: false,
+        showAnswer: false,
+        transparentBg: false,
+        // Current live parsed entries for active question
+        entries: [],
+        positions: new Map(),
+        seed: 4218,
+        drag: null,
+        modal: null,
+        // Stage / Projector mode
+        stageOpen: false,
+        stageReveal: false,
+        stageColorHint: false,
+        timerDuration: 60,
+        timerRemaining: 60,
+        timerRunning: false,
+        timerHandle: null,
+        soundOn: true,
+        teamAName: '紅隊',
+        teamBName: '藍隊',
+        teamAScore: 0,
+        teamBScore: 0
+      };
+
+      let uidCounter = 1;
+      let toastTimer = null;
+      function showToast(msg) {
+        const t = el('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+      }
+
+      // Web Audio sound effects (synthesized, zero external audio files)
+      let audioCtx = null;
+      function ensureAudio() {
+        if (!state.soundOn) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playTone(freq, dur = 0.12, type = 'sine', vol = 0.16, delay = 0) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + delay + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + delay);
+        osc.stop(ctx.currentTime + delay + dur + 0.02);
+      }
+
+      function playTick() { playTone(880, 0.06, 'triangle', 0.1); }
+      function playTimeUp() {
+        playTone(523.25, 0.18, 'sawtooth', 0.12, 0);
+        playTone(392.00, 0.35, 'sawtooth', 0.14, 0.19);
+      }
+      function playRevealChime() {
+        playTone(523.25, 0.22, 'triangle', 0.16, 0);
+        playTone(659.25, 0.22, 'triangle', 0.16, 0.09);
+        playTone(783.99, 0.28, 'triangle', 0.18, 0.18);
+        playTone(1046.5, 0.42, 'sine', 0.15, 0.27);
+      }
+
+      function getActivePreset() { return FONT_PRESETS.find(f => f.id === state.style) || FONT_PRESETS[0]; }
+      function getActiveTheme() { return THEMES[state.theme] || THEMES.mint; }
+      function getActiveQuestion() { return state.questions.find(q => q.id === state.activeQId) || null; }
+
+      el('dictStats').textContent = Object.keys(DECOMP).length
+        ? `本地字典：${Object.keys(DECOMP).length.toLocaleString()} 字`
+        : '缺少 decomp_data.js';
+
+      // Persistence
+      function syncActiveToQuestion() {
+        const q = getActiveQuestion();
+        if (!q) return;
+        q.phrase = state.entries.map(e => e.char).join('') || el('phraseInput').value.trim();
+        q.hint = el('hintInput').value.trim();
+        q.seed = state.seed;
+        q.customParts = state.entries.map(e => e.parts.map(p => ({ label: p.label, strokes: [...p.strokes] })));
+        const posObj = {};
+        for (const e of state.entries) {
+          e.parts.forEach((p, idx) => {
+            const pos = state.positions.get(p.uid);
+            if (pos) posObj[`${e.char}_${idx}_${p.strokes.join('-')}`] = { x: pos.x, y: pos.y, rot: pos.rot || 0 };
+          });
+        }
+        q.savedPos = posObj;
+      }
+
+      function saveState() {
+        syncActiveToQuestion();
+        const payload = {
+          questions: state.questions,
+          activeQId: state.activeQId,
+          style: state.style,
+          theme: state.theme,
+          layout: state.layout,
+          rotate: state.rotate,
+          strokeWidth: state.strokeWidth,
+          fontBold: state.fontBold,
+          fontFit: state.fontFit,
+          transparentBg: state.transparentBg,
+          timerDuration: state.timerDuration,
+          soundOn: state.soundOn,
+          teamAName: state.teamAName,
+          teamBName: state.teamBName,
+          teamAScore: state.teamAScore,
+          teamBScore: state.teamBScore
+        };
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); } catch {}
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const d = JSON.parse(raw);
+            if (Array.isArray(d.questions) && d.questions.length) {
+              state.questions = d.questions;
+              state.activeQId = d.activeQId || d.questions[0].id;
+            }
+            if (d.style) state.style = d.style;
+            if (d.theme && THEMES[d.theme]) state.theme = d.theme;
+            if (d.layout) state.layout = d.layout;
+            if (typeof d.rotate === 'boolean') state.rotate = d.rotate;
+            if (typeof d.strokeWidth === 'number') state.strokeWidth = d.strokeWidth;
+            if (typeof d.fontBold === 'boolean') state.fontBold = d.fontBold;
+            if (typeof d.fontFit === 'boolean') state.fontFit = d.fontFit;
+            if (typeof d.transparentBg === 'boolean') state.transparentBg = d.transparentBg;
+            if (typeof d.timerDuration === 'number') state.timerDuration = d.timerDuration;
+            if (typeof d.soundOn === 'boolean') state.soundOn = d.soundOn;
+            if (d.teamAName) state.teamAName = d.teamAName;
+            if (d.teamBName) state.teamBName = d.teamBName;
+            if (typeof d.teamAScore === 'number') state.teamAScore = d.teamAScore;
+            if (typeof d.teamBScore === 'number') state.teamBScore = d.teamBScore;
+          }
+        } catch {}
+        if (!state.questions.length) {
+          state.questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+          state.activeQId = state.questions[0].id;
+        }
+        state.timerRemaining = state.timerDuration;
+      }
+
+      // Seeded RNG
+      function mulberry32(a) {
+        return function() {
+          let t = a += 0x6D2B79F5;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // IDS tree parsing & recursive building
+      function parseIdsString(idsStr) {
+        const tokens = Array.from(idsStr);
+        let idx = 0;
+        function parse() {
+          if (idx >= tokens.length) return { char: '？', children: null };
+          const t = tokens[idx++];
+          if (BINARY_OPS.has(t)) return { op: t, children: [parse(), parse()], char: null };
+          if (TERNARY_OPS.has(t)) return { op: t, children: [parse(), parse(), parse()], char: null };
+          return { op: null, children: null, char: t };
+        }
+        return parse();
+      }
+
+      function buildTree(char, strokeIndices, visited = new Set()) {
+        const entry = DECOMP[char];
+        const baseNode = { char, strokes: [...strokeIndices].sort((a, b) => a - b), children: null };
+        if (!entry || visited.has(char)) return baseNode;
+        const [idsStr, matches] = entry;
+        if (!matches || matches.length !== strokeIndices.length) return baseNode;
+
+        const nextVisited = new Set(visited); nextVisited.add(char);
+        const parsed = parseIdsString(idsStr);
+        (function initBuckets(n) { n.strokes = []; if (n.children) n.children.forEach(initBuckets); })(parsed);
+
+        const unmatched = [];
+        for (let i = 0; i < matches.length; i++) {
+          const path = matches[i];
+          const sIdx = strokeIndices[i];
+          if (!path) { unmatched.push(sIdx); continue; }
+          let cur = parsed, valid = true;
+          for (const d of path) {
+            const ci = Number(d);
+            if (!cur.children || !cur.children[ci]) { valid = false; break; }
+            cur = cur.children[ci];
+          }
+          if (valid) cur.strokes.push(sIdx);
+          else unmatched.push(sIdx);
+        }
+
+        if (unmatched.length) {
+          const qLeaves = [];
+          (function findQ(n) {
+            if (!n.children && n.char === '？' && n.strokes.length === 0) qLeaves.push(n);
+            if (n.children) n.children.forEach(findQ);
+          })(parsed);
+          if (qLeaves.length === 1) qLeaves[0].strokes.push(...unmatched);
+          else if (parsed.children) parsed.children.unshift({ op: null, char: '部件', strokes: unmatched, children: null });
+          else return baseNode;
+        }
+
+        function finalize(n) {
+          if (!n.children) {
+            n.strokes.sort((a, b) => a - b);
+            if (n.char && n.char !== '？' && n.char !== '部件' && n.strokes.length >= 2) {
+              const exp = buildTree(n.char, n.strokes, nextVisited);
+              if (exp.children && exp.children.length >= 2) return exp;
+            }
+            return { char: n.char || '部件', strokes: n.strokes, children: null };
+          }
+          const kids = n.children.map(finalize).filter(k => k.strokes.length > 0);
+          if (!kids.length) return { char: n.char || '部件', strokes: [], children: null };
+          if (kids.length === 1) return kids[0];
+          const allS = []; kids.forEach(k => allS.push(...k.strokes)); allS.sort((a, b) => a - b);
+          return { char: n.char || null, op: n.op, strokes: allS, children: kids };
+        }
+        const root = finalize(parsed);
+        if (!root.char) root.char = char;
+        return root;
+      }
+
+      function decomposeByLevel(tree, level) {
+        const res = [];
+        function visit(node, depth) {
+          if (!node.children || node.children.length < 2) { res.push(node); return; }
+          if (level === 'coarse') {
+            if (depth === 0) node.children.forEach(c => visit(c, depth + 1));
+            else res.push(node);
+            return;
+          }
+          if (level === 'fine') {
+            const minChild = Math.min(...node.children.map(c => c.strokes.length));
+            if (depth === 0 || (node.strokes.length >= 4 && minChild >= 2) || node.strokes.length >= 6) {
+              node.children.forEach(c => visit(c, depth + 1));
+            } else res.push(node);
+            return;
+          }
+          // medium
+          if (depth === 0) {
+            node.children.forEach(c => visit(c, depth + 1));
+          } else {
+            const minChild = Math.min(...node.children.map(c => c.strokes.length));
+            const isUnnamedWrapper = !node.char;
+            const isOverlap = node.op === '⿻';
+            if ((isUnnamedWrapper && minChild >= 2) || (!isOverlap && node.strokes.length >= 6 && minChild >= 2 && node.strokes.length <= 8)) {
+              node.children.forEach(c => visit(c, depth + 1));
+            } else res.push(node);
+          }
+        }
+        visit(tree, 0);
+        return res;
+      }
+
+      function findTreeNodeByStrokes(tree, key) {
+        if (!tree) return null;
+        if ([...tree.strokes].sort((a, b) => a - b).join(',') === key) return tree;
+        if (tree.children) {
+          for (const c of tree.children) {
+            const f = findTreeNodeByStrokes(c, key);
+            if (f) return f;
+          }
+        }
+        return null;
+      }
+
+      function makePart(entryId, label, strokes, treeNode) {
+        return {
+          uid: `${entryId}_${uidCounter++}`,
+          label: label || `${strokes.length}畫`,
+          strokes: [...strokes].sort((a, b) => a - b),
+          treeNode: treeNode || null
+        };
+      }
+
+      function canAutoSplit(part) {
+        return part.treeNode && part.treeNode.children && part.treeNode.children.length >= 2;
+      }
+
+      async function loadGlyph(char) {
+        if (glyphCache.has(char)) return glyphCache.get(char);
+        const lsKey = `swjz_glyph_v1_${char}`;
+        try {
+          const cached = localStorage.getItem(lsKey);
+          if (cached) {
+            const parsed = JSON.parse(cached);
+            glyphCache.set(char, parsed);
+            return parsed;
+          }
+        } catch {}
+        const res = await fetch(`https://cdn.jsdelivr.net/npm/hanzi-writer-data@2.0/${encodeURIComponent(char)}.json`);
+        if (!res.ok) throw new Error(`找不到「${char}」的向量筆畫資料`);
+        const data = await res.json();
+        const slim = { strokes: data.strokes, medians: data.medians };
+        glyphCache.set(char, slim);
+        try { localStorage.setItem(lsKey, JSON.stringify(slim)); } catch {}
+        return slim;
+      }
+
+      function getComponentBBox(glyph, strokeIndices, pad = 48) {
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        for (const sIdx of strokeIndices) {
+          const pts = glyph.medians[sIdx];
+          if (!pts) continue;
+          for (const [rx, ry] of pts) {
+            const x = rx, y = 900 - ry;
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+          }
+        }
+        if (!Number.isFinite(minX)) return { x: 0, y: 0, w: 1024, h: 1024 };
+        minX -= pad; minY -= pad; maxX += pad; maxY += pad;
+        return { x: minX, y: minY, w: Math.max(80, maxX - minX), h: Math.max(80, maxY - minY) };
+      }
+
+      function medianToPathD(pts) {
+        if (!pts || !pts.length) return '';
+        if (pts.length === 1) return `M ${pts[0][0]} ${900 - pts[0][1]} L ${pts[0][0] + 0.1} ${900 - pts[0][1]}`;
+        let d = `M ${pts[0][0]} ${900 - pts[0][1]}`;
+        for (let i = 1; i < pts.length; i++) d += ` L ${pts[i][0]} ${900 - pts[i][1]}`;
+        return d;
+      }
+
+      async function ensurePresetLoaded(preset) {
+        if (!preset || !preset.loadFont || !document.fonts || !document.fonts.load) return;
+        const fw = (preset.supportsBold && state.fontBold) ? preset.boldWeight : preset.normalWeight;
+        try {
+          await document.fonts.load(`${fw} 64px "${preset.loadFont}"`, '說文解字能動時限阝月土寸口力');
+          for (const k of Array.from(fontGlyphCache.keys())) {
+            if (k.startsWith(preset.id + '_')) fontGlyphCache.delete(k);
+          }
+        } catch {}
+      }
+
+      function getFontGlyphInfo(label, preset = getActivePreset(), bold = state.fontBold) {
+        if (!label || preset.mode !== 'font') return null;
+        const raw = FONT_CHAR_ALIAS[label] || label;
+        const cps = Array.from(raw);
+        if (cps.length !== 1) return null;
+        const ch = cps[0];
+        if (label === '部件' || ch === '？' || ch === '?') return null;
+        const fw = (preset.supportsBold && bold) ? preset.boldWeight : preset.normalWeight;
+        const cacheKey = `${preset.id}_${fw}_${ch}`;
+        if (fontGlyphCache.has(cacheKey)) return fontGlyphCache.get(cacheKey);
+
+        const em = 200, cw = 320, chPx = 320;
+        measureCtx.clearRect(0, 0, cw, chPx);
+        measureCtx.font = `${fw} ${em}px ${preset.family}`;
+        measureCtx.textAlign = 'center';
+        measureCtx.textBaseline = 'middle';
+        measureCtx.fillStyle = '#000';
+        measureCtx.fillText(ch, cw / 2, chPx / 2);
+        const img = measureCtx.getImageData(0, 0, cw, chPx).data;
+        let minX = cw, minY = chPx, maxX = -1, maxY = -1, ink = 0;
+        for (let y = 0; y < chPx; y += 2) {
+          for (let x = 0; x < cw; x += 2) {
+            if (img[(y * cw + x) * 4 + 3] > 24) {
+              ink++;
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        if (!ink || maxX < minX) { fontGlyphCache.set(cacheKey, null); return null; }
+        const info = {
+          ch, em, fw, family: preset.family,
+          dx: ((minX + maxX) / 2) - cw / 2,
+          dy: ((minY + maxY) / 2) - chPx / 2,
+          w: Math.max(12, maxX - minX + 4),
+          h: Math.max(12, maxY - minY + 4)
+        };
+        fontGlyphCache.set(cacheKey, info);
+        return info;
+      }
+
+      // Shared placement math for SVG AND Canvas PNG export
+      function computeFontPlacement(info, bbox, fitProportion, pad) {
+        const targetW = Math.max(24, bbox.w - pad * 2);
+        const targetH = Math.max(24, bbox.h - pad * 2);
+        const rawSx = targetW / info.w;
+        const rawSy = targetH / info.h;
+        const uniform = Math.min(rawSx, rawSy);
+        let sx = uniform, sy = uniform;
+        if (fitProportion) {
+          const ratio = rawSx / Math.max(rawSy, 0.001);
+          const clampedRatio = Math.max(0.82, Math.min(1.22, ratio));
+          const base = Math.sqrt(rawSx * rawSy);
+          sx = base * Math.sqrt(clampedRatio);
+          sy = base / Math.sqrt(clampedRatio);
+          const cap = Math.min(targetW / (info.w * sx), targetH / (info.h * sy), 1.0);
+          sx *= cap; sy *= cap;
+        }
+        return { sx, sy, cx: bbox.x + bbox.w / 2, cy: bbox.y + bbox.h / 2 };
+      }
+
+      function buildFontSvgInner(info, bbox, color, fitProportion, pad) {
+        const { sx, sy, cx, cy } = computeFontPlacement(info, bbox, fitProportion, pad);
+        const safeCh = info.ch.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `<g transform="translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) scale(${sx.toFixed(4)}, ${sy.toFixed(4)}) translate(${(-info.dx).toFixed(1)}, ${(-info.dy).toFixed(1)})">` +
+          `<text x="0" y="0" text-anchor="middle" dominant-baseline="central" font-family='${info.family}' font-weight="${info.fw}" font-size="${info.em}" fill="${color}">${safeCh}</text></g>`;
+      }
+
+      function buildPartSvgString(glyph, strokeIndices, color = '#3a3d3e', strokeWidth = 66, style = state.style, padding = 58, label = null) {
+        const bbox = getComponentBBox(glyph, strokeIndices, padding);
+        const side = Math.max(bbox.w, bbox.h);
+        const vx = bbox.x - (side - bbox.w) / 2;
+        const vy = bbox.y - (side - bbox.h) / 2;
+        const preset = FONT_PRESETS.find(f => f.id === style) || getActivePreset();
+        let inner = '';
+        if (preset.mode === 'font') {
+          const info = label ? getFontGlyphInfo(label, preset, state.fontBold) : null;
+          if (info) inner = buildFontSvgInner(info, bbox, color, state.fontFit, padding * 0.85);
+          else inner = strokeIndices.map(i => `<path d="${medianToPathD(glyph.medians[i])}" fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-linecap="square" stroke-linejoin="miter"/>`).join('');
+        } else if (preset.mode === 'filled') {
+          inner = `<g transform="translate(0, 900) scale(1, -1)">` + strokeIndices.map(i => `<path d="${glyph.strokes[i]}" fill="${color}"/>`).join('') + `</g>`;
+        } else {
+          inner = strokeIndices.map(i => `<path d="${medianToPathD(glyph.medians[i])}" fill="none" stroke="${color}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+        }
+        return `<svg viewBox="${vx.toFixed(1)} ${vy.toFixed(1)} ${side.toFixed(1)} ${side.toFixed(1)}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+      }
+
+      // Compute non-overlapping positions (optional saved positions restore!)
+      function computePositions(savedPosMap = null) {
+        const pieces = [];
+        for (const entry of state.entries) {
+          if (!entry.glyph) continue;
+          entry.parts.forEach((part, idx) => {
+            const pad = getActivePreset().mode === 'filled' ? 30 : state.strokeWidth * 0.5 + 16;
+            const bbox = getComponentBBox(entry.glyph, part.strokes, pad);
+            pieces.push({ entry, part, bbox, saveKey: `${entry.char}_${idx}_${part.strokes.join('-')}` });
+          });
+        }
+        if (!pieces.length) { state.positions.clear(); return; }
+
+        const safeMin = 62, safeMax = 738, safeSize = safeMax - safeMin;
+        const rng = mulberry32(state.seed);
+        const newMap = new Map();
+
+        if (state.layout === 'grid') {
+          const order = [...pieces];
+          for (let i = order.length - 1; i > 0; i--) {
+            const j = Math.floor(rng() * (i + 1));
+            [order[i], order[j]] = [order[j], order[i]];
+          }
+          const cols = Math.ceil(Math.sqrt(order.length));
+          const rows = Math.ceil(order.length / cols);
+          const cellW = safeSize / cols, cellH = safeSize / rows;
+          const maxRaw = Math.max(...order.map(p => Math.max(p.bbox.w, p.bbox.h)), 400);
+          const uniformScale = Math.min(0.32, Math.min(cellW, cellH) * 0.78 / Math.min(maxRaw, 760));
+          order.forEach((p, idx) => {
+            const r = Math.floor(idx / cols), c = idx % cols;
+            const sc = Math.min(uniformScale, (cellW * 0.86) / p.bbox.w, (cellH * 0.86) / p.bbox.h);
+            const rot = state.rotate ? Math.round((rng() * 2 - 1) * 14) : 0;
+            const saved = savedPosMap && savedPosMap[p.saveKey];
+            newMap.set(p.part.uid, {
+              x: saved ? saved.x : safeMin + (c + 0.5) * cellW,
+              y: saved ? saved.y : safeMin + (r + 0.5) * cellH,
+              rot: saved ? (saved.rot || 0) : rot,
+              scale: sc, bbox: p.bbox
+            });
+          });
+          state.positions = newMap;
+          return;
+        }
+
+        const sorted = [...pieces].sort((a, b) => (b.bbox.w * b.bbox.h) - (a.bbox.w * a.bbox.h));
+        const totalArea = sorted.reduce((acc, p) => acc + p.bbox.w * p.bbox.h, 0);
+        let scale = Math.min(0.31, Math.max(0.11, Math.sqrt((safeSize * safeSize * 0.34) / Math.max(totalArea, 1))));
+        let placed = null;
+
+        for (let attempt = 0; attempt < 16; attempt++) {
+          const gap = Math.max(18, 34 * (scale / 0.25));
+          const list = [];
+          let ok = true;
+          for (const p of sorted) {
+            const w = p.bbox.w * scale, h = p.bbox.h * scale;
+            const halfW = w / 2, halfH = h / 2;
+            const xMin = safeMin + halfW, xMax = safeMax - halfW;
+            const yMin = safeMin + halfH, yMax = safeMax - halfH;
+            if (xMin >= xMax || yMin >= yMax) { ok = false; break; }
+            let best = null, bestScore = Infinity;
+            for (let t = 0; t < 220; t++) {
+              const cx = xMin + rng() * (xMax - xMin);
+              const cy = yMin + rng() * (yMax - yMin);
+              let hit = false, minDist = Infinity;
+              for (const q of list) {
+                const dx = Math.abs(cx - q.x) - (halfW + q.halfW + gap);
+                const dy = Math.abs(cy - q.y) - (halfH + q.halfH + gap);
+                if (dx < 0 && dy < 0) { hit = true; break; }
+                minDist = Math.min(minDist, Math.hypot(Math.max(0, dx), Math.max(0, dy)));
+              }
+              if (!hit) {
+                const score = Math.hypot(cx - 400, cy - 400) * 0.28 - (Number.isFinite(minDist) ? Math.min(minDist, 90) * 0.25 : 0);
+                if (score < bestScore) { bestScore = score; best = { cx, cy }; }
+              }
+            }
+            if (!best) { ok = false; break; }
+            list.push({ p, x: best.cx, y: best.cy, halfW, halfH, scale });
+          }
+          if (ok) { placed = list; break; }
+          scale *= 0.9;
+        }
+
+        if (!placed) {
+          state.layout = 'grid';
+          computePositions(savedPosMap);
+          return;
+        }
+
+        let bMinX = Infinity, bMinY = Infinity, bMaxX = -Infinity, bMaxY = -Infinity;
+        for (const item of placed) {
+          bMinX = Math.min(bMinX, item.x - item.halfW); bMaxX = Math.max(bMaxX, item.x + item.halfW);
+          bMinY = Math.min(bMinY, item.y - item.halfH); bMaxY = Math.max(bMaxY, item.y + item.halfH);
+        }
+        const shiftX = 400 - (bMinX + bMaxX) / 2;
+        const shiftY = 400 - (bMinY + bMaxY) / 2;
+
+        for (const item of placed) {
+          const saved = savedPosMap && savedPosMap[item.p.saveKey];
+          const rot = state.rotate ? Math.round((rng() * 2 - 1) * 14) : 0;
+          newMap.set(item.p.part.uid, {
+            x: saved ? saved.x : item.x + shiftX,
+            y: saved ? saved.y : item.y + shiftY,
+            rot: saved ? (saved.rot || 0) : rot,
+            scale: item.scale, bbox: item.p.bbox
+          });
+        }
+        state.positions = newMap;
+      }
+
+      // Build puzzle SVG markup (shared by live editor, fullscreen stage, and PNG exports!)
+      function buildCardFrameSvg(theme, includeBg = true, answerHeight = 0) {
+        if (!includeBg) return '';
+        const h = 800 + answerHeight;
+        return `
+          <defs>
+            <pattern id="bgGrid" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="${theme.grid}" stroke-width="1"/>
+            </pattern>
+            <pattern id="bgDots" width="36" height="36" patternUnits="userSpaceOnUse">
+              <circle cx="10" cy="10" r="6" fill="${theme.dot}"/>
+            </pattern>
+          </defs>
+          <rect width="800" height="${h}" fill="${theme.bg}"/>
+          <rect width="800" height="${h}" fill="url(#bgGrid)"/>
+          <rect x="0" y="0" width="210" height="440" fill="url(#bgDots)" opacity="0.65"/>
+          <circle cx="670" cy="240" r="220" fill="${theme.blob}" opacity="0.72"/>
+          <rect x="28" y="28" width="744" height="744" rx="14" fill="#ffffff" stroke="${theme.outer}" stroke-width="5"/>
+          ${theme.inner !== 'transparent' ? `<rect x="38" y="38" width="724" height="724" rx="9" fill="none" stroke="${theme.inner}" stroke-width="2"/>` : ''}
+        `;
+      }
+
+      function buildPuzzleSvgContent({ forExport = false, colorize = state.colorHint, includeBg = true, skipFonts = false, draggable = false, answerHeight = 0 } = {}) {
+        const theme = getActiveTheme();
+        const preset = getActivePreset();
+        const parts = [buildCardFrameSvg(theme, includeBg, answerHeight)];
+
+        for (const entry of state.entries) {
+          if (!entry.glyph) continue;
+          const color = colorize ? entry.color : theme.glyph;
+          for (const part of entry.parts) {
+            const pos = state.positions.get(part.uid);
+            if (!pos) continue;
+            const isFontGlyph = preset.mode === 'font' && !!getFontGlyphInfo(part.label, preset, state.fontBold);
+            if (skipFonts && isFontGlyph) continue;
+
+            const bx = pos.bbox.x + pos.bbox.w / 2;
+            const by = pos.bbox.y + pos.bbox.h / 2;
+            const rot = pos.rot || 0;
+
+            let inner = '';
+            if (isFontGlyph) {
+              const info = getFontGlyphInfo(part.label, preset, state.fontBold);
+              const pad = state.strokeWidth * 0.5 + 16;
+              inner = buildFontSvgInner(info, pos.bbox, color, state.fontFit, pad * 0.85);
+            } else if (preset.mode === 'filled') {
+              inner = `<g transform="translate(0, 900) scale(1, -1)">` +
+                part.strokes.map(sIdx => `<path d="${entry.glyph.strokes[sIdx]}" fill="${color}"/>`).join('') +
+                `</g>`;
+            } else {
+              const cap = preset.mode === 'font' ? 'square' : 'round';
+              const join = preset.mode === 'font' ? 'miter' : 'round';
+              inner = part.strokes.map(sIdx =>
+                `<path d="${medianToPathD(entry.glyph.medians[sIdx])}" fill="none" stroke="${color}" stroke-width="${state.strokeWidth}" stroke-linecap="${cap}" stroke-linejoin="${join}"/>`
+              ).join('');
+            }
+
+            const hitBox = draggable ? `<rect x="${pos.bbox.x}" y="${pos.bbox.y}" width="${pos.bbox.w}" height="${pos.bbox.h}" fill="transparent"/>` : '';
+            const cls = draggable ? 'class="piece-group"' : '';
+            const dataAttr = draggable ? `data-uid="${part.uid}"` : '';
+            const trans = `translate(${pos.x.toFixed(2)}, ${pos.y.toFixed(2)}) rotate(${rot}) scale(${pos.scale.toFixed(4)}) translate(${(-bx).toFixed(2)}, ${(-by).toFixed(2)})`;
+            parts.push(`<g ${cls} ${dataAttr} transform="${trans}" style="transition:fill 0.3s, stroke 0.3s;">${hitBox}${inner}</g>`);
+          }
+        }
+        return parts.join('');
+      }
+
+      // Render SVG to Canvas PNG Blob (always uses native/webfont fillText so fonts never fail!)
+      async function renderPuzzleCanvas({ colorize = false, transparent = false, withAnswerStrip = false } = {}) {
+        const preset = getActivePreset();
+        const theme = getActiveTheme();
+        await ensurePresetLoaded(preset);
+
+        const viewW = 800;
+        const answerH = withAnswerStrip ? 130 : 0;
+        const viewH = 800 + answerH;
+        const scaleOut = 2; // 1600px wide crisp PNG!
+        const cw = viewW * scaleOut, ch = viewH * scaleOut;
+
+        const svgBody = buildPuzzleSvgContent({
+          forExport: true,
+          colorize,
+          includeBg: !transparent,
+          skipFonts: preset.mode === 'font',
+          draggable: false,
+          answerHeight: answerH
+        });
+        const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${cw}" height="${ch}" viewBox="0 0 ${viewW} ${viewH}">${svgBody}</svg>`;
+        const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = cw;
+        canvas.height = ch;
+        const ctx = canvas.getContext('2d');
+
+        await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            ctx.drawImage(img, 0, 0, cw, ch);
+            URL.revokeObjectURL(url);
+            resolve();
+          };
+          img.onerror = (err) => { URL.revokeObjectURL(url); reject(err); };
+          img.src = url;
+        });
+
+        // Draw crisp native/webfont glyphs directly on Canvas
+        if (preset.mode === 'font') {
+          const pad = (state.strokeWidth * 0.5 + 16) * 0.85;
+          for (const entry of state.entries) {
+            if (!entry.glyph) continue;
+            const color = colorize ? entry.color : theme.glyph;
+            for (const part of entry.parts) {
+              const info = getFontGlyphInfo(part.label, preset, state.fontBold);
+              if (!info) continue;
+              const pos = state.positions.get(part.uid);
+              if (!pos) continue;
+              const { sx, sy } = computeFontPlacement(info, pos.bbox, state.fontFit, pad);
+              ctx.save();
+              ctx.translate(pos.x * scaleOut, pos.y * scaleOut);
+              ctx.rotate(((pos.rot || 0) * Math.PI) / 180);
+              ctx.scale(pos.scale * scaleOut * sx, pos.scale * scaleOut * sy);
+              ctx.translate(-info.dx, -info.dy);
+              ctx.font = `${info.fw} ${info.em}px ${info.family}`;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillStyle = color;
+              ctx.fillText(info.ch, 0, 0);
+              ctx.restore();
+            }
+          }
+        }
+
+        // Optional Answer Strip on Canvas
+        if (withAnswerStrip && state.entries.length) {
+          const n = state.entries.length;
+          const chipW = Math.min(110, (700 - (n - 1) * 16) / n);
+          const totalW = n * chipW + (n - 1) * 16;
+          const startX = (800 - totalW) / 2;
+          const cy = 842;
+          const answerFont = preset.mode === 'font' ? preset.family : '"DFKai-SB", "BiauKai", "標楷體", serif';
+          const answerWeight = preset.mode === 'font' && preset.supportsBold ? preset.boldWeight : (preset.normalWeight || '700');
+
+          state.entries.forEach((e, i) => {
+            const x = (startX + i * (chipW + 16)) * scaleOut;
+            const y = (cy - 44) * scaleOut;
+            const w = chipW * scaleOut;
+            const h = 88 * scaleOut;
+            const r = 14 * scaleOut;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, r);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.lineWidth = 4 * scaleOut;
+            ctx.strokeStyle = e.color;
+            ctx.stroke();
+
+            ctx.font = `${answerWeight} ${Math.min(54, chipW * 0.62) * scaleOut}px ${answerFont}`;
+            ctx.fillStyle = e.color;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(e.char, x + w / 2, y + h / 2 + 3);
+            ctx.restore();
+          });
+        }
+
+        return canvas;
+      }
+
+      async function downloadPng(opts = {}) {
+        const phrase = state.entries.map(e => e.char).join('') || '題目';
+        const suffix = opts.withAnswerStrip ? '解答' : (opts.transparent ? '透明題目' : '題目');
+        const canvas = await renderPuzzleCanvas(opts);
+        const a = document.createElement('a');
+        a.download = opts.filename || `說文解字_${phrase}_${suffix}_${getActivePreset().name}.png`;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        showToast(`已下載 ${a.download}`);
+      }
+
+      async function copyPngToClipboard() {
+        try {
+          const canvas = await renderPuzzleCanvas({ colorize: state.colorHint, transparent: state.transparentBg, withAnswerStrip: state.showAnswer });
+          const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          showToast('已複製圖片！可直接貼到 PPT / Canva / LINE');
+        } catch {
+          showToast('此瀏覽器環境不支援直接複製圖片，請改按下載 PNG');
+        }
+      }
+
+      async function batchExportAll() {
+        if (!state.questions.length) return;
+        const origId = state.activeQId;
+        showToast(`開始匯出共 ${state.questions.length} 題 PNG…`);
+        for (let i = 0; i < state.questions.length; i++) {
+          const q = state.questions[i];
+          await loadQuestion(q.id, false);
+          const num = String(i + 1).padStart(2, '0');
+          await downloadPng({
+            colorize: false,
+            transparent: state.transparentBg,
+            withAnswerStrip: false,
+            filename: `${num}_說文解字_${q.phrase}.png`
+          });
+          await new Promise(r => setTimeout(r, 320));
+        }
+        await loadQuestion(origId, false);
+        showToast(`已完成匯出 ${state.questions.length} 題題目圖！`);
+      }
+
+      // Renderers
+      function renderBank() {
+        const list = el('bankList');
+        el('bankCount').textContent = `${state.questions.length} 題`;
+        list.innerHTML = '';
+        state.questions.forEach((q, idx) => {
+          const item = document.createElement('div');
+          item.className = `bank-item${q.id === state.activeQId ? ' active' : ''}`;
+          item.onclick = (ev) => {
+            if (ev.target.closest('button')) return;
+            loadQuestion(q.id, true);
+          };
+
+          const top = document.createElement('div');
+          top.className = 'bank-item-top';
+          top.innerHTML = `<span class="bank-idx">#${idx + 1}</span><span class="bank-phrase">${q.phrase || '（空白題目）'}</span>`;
+
+          const actions = document.createElement('div');
+          actions.className = 'bank-item-actions';
+
+          const upBtn = document.createElement('button');
+          upBtn.className = 'icon-btn'; upBtn.textContent = '↑'; upBtn.title = '上移';
+          upBtn.disabled = idx === 0;
+          upBtn.onclick = () => { [state.questions[idx - 1], state.questions[idx]] = [state.questions[idx], state.questions[idx - 1]]; saveState(); renderBank(); };
+
+          const dnBtn = document.createElement('button');
+          dnBtn.className = 'icon-btn'; dnBtn.textContent = '↓'; dnBtn.title = '下移';
+          dnBtn.disabled = idx === state.questions.length - 1;
+          dnBtn.onclick = () => { [state.questions[idx], state.questions[idx + 1]] = [state.questions[idx + 1], state.questions[idx]]; saveState(); renderBank(); };
+
+          const delBtn = document.createElement('button');
+          delBtn.className = 'icon-btn danger'; delBtn.textContent = '✕'; delBtn.title = '刪除題目';
+          delBtn.disabled = state.questions.length <= 1;
+          delBtn.onclick = () => {
+            if (state.questions.length <= 1) return;
+            state.questions.splice(idx, 1);
+            const nextId = state.questions[Math.min(idx, state.questions.length - 1)].id;
+            if (q.id === state.activeQId) loadQuestion(nextId, false);
+            else { saveState(); renderBank(); }
+          };
+
+          actions.append(upBtn, dnBtn, delBtn);
+          top.appendChild(actions);
+
+          const sub = document.createElement('div');
+          sub.className = 'bank-sub';
+          sub.innerHTML = `<span>${q.hint || '無提示'}</span><span>${q.customParts ? q.customParts.reduce((a, b) => a + b.length, 0) + '部件' : '預設拆法'}</span>`;
+
+          item.append(top, sub);
+          list.appendChild(item);
+        });
+      }
+
+      function renderThemeSwatches() {
+        const wrap = el('themeSwatches');
+        wrap.innerHTML = '';
+        for (const [key, t] of Object.entries(THEMES)) {
+          const b = document.createElement('button');
+          b.className = `swatch${key === state.theme ? ' active' : ''}`;
+          b.style.background = t.outer;
+          b.title = `主題：${t.name}`;
+          b.onclick = () => {
+            state.theme = key;
+            renderThemeSwatches();
+            renderCanvas();
+            if (state.stageOpen) renderStage();
+            saveState();
+          };
+          wrap.appendChild(b);
+        }
+      }
+
+      function renderFontGrid() {
+        const grid = el('fontGrid');
+        grid.innerHTML = '';
+        for (const f of FONT_PRESETS) {
+          const btn = document.createElement('button');
+          btn.className = `font-chip${f.id === state.style ? ' active' : ''}`;
+          const sampleHtml = f.mode === 'font'
+            ? `<span class="font-chip-sample" style='font-family:${f.family};font-weight:${f.supportsBold ? f.boldWeight : f.normalWeight};'>月寸力</span>`
+            : f.mode === 'filled'
+              ? `<span class="font-chip-sample" style="font-family:'DFKai-SB','BiauKai','標楷體',serif;font-weight:700;">月寸力</span>`
+              : `<span class="font-chip-sample" style="font-size:12.5px;line-height:21px;">筆畫切片</span>`;
+          btn.innerHTML = `${sampleHtml}<span class="font-chip-name">${f.name}</span>`;
+          btn.title = `${f.name}（${f.tag}）`;
+          btn.onclick = () => selectFontPreset(f.id);
+          grid.appendChild(btn);
+        }
+      }
+
+      function syncFontControls() {
+        const preset = getActivePreset();
+        el('strokeWidthWrap').classList.toggle('hidden', preset.mode !== 'rounded');
+        el('fontBoldWrap').classList.toggle('hidden', !preset.supportsBold);
+        el('fontFitWrap').classList.toggle('hidden', preset.mode !== 'font');
+        el('rotateToggle').checked = state.rotate;
+        el('fontBoldToggle').checked = state.fontBold;
+        el('fontFitToggle').checked = state.fontFit;
+        el('transparentBgToggle').checked = state.transparentBg;
+        el('strokeWidthSlider').value = state.strokeWidth;
+        el('strokeWidthVal').textContent = state.strokeWidth;
+        document.querySelectorAll('#layoutControl button').forEach(b => b.classList.toggle('active', b.dataset.layout === state.layout));
+      }
+
+      async function selectFontPreset(id) {
+        state.style = id;
+        renderFontGrid();
+        syncFontControls();
+        await ensurePresetLoaded(getActivePreset());
+        renderEditor();
+        renderCanvas();
+        if (state.stageOpen) renderStage();
+        saveState();
+      }
+
+      function renderCanvas() {
+        el('puzzleSvg').innerHTML = buildPuzzleSvgContent({
+          forExport: false, colorize: state.colorHint, includeBg: true, draggable: true
+        });
+        const answerStrip = el('answerStrip');
+        if (state.showAnswer && state.entries.length) {
+          answerStrip.classList.remove('hidden');
+          answerStrip.innerHTML = state.entries.map(e =>
+            `<span class="answer-char" style="color:${e.color};border-color:${e.color}">${e.char}</span>`
+          ).join('');
+        } else {
+          answerStrip.classList.add('hidden');
+        }
+      }
+
+      function renderEditor() {
+        const list = el('charList');
+        const total = state.entries.reduce((acc, e) => acc + e.parts.length, 0);
+        el('totalPiecesBadge').textContent = `共 ${total} 部件`;
+        if (!state.entries.length) {
+          list.innerHTML = '<div class="hint-box">請在上方輸入至少一個中文字！</div>';
+          return;
+        }
+        list.innerHTML = '';
+        for (const entry of state.entries) {
+          const card = document.createElement('div');
+          card.className = 'char-card';
+          const head = document.createElement('div');
+          head.className = 'char-card-head';
+          head.innerHTML = `
+            <div class="char-head-left">
+              <span class="char-dot" style="background:${entry.color}"></span>
+              <span class="char-big">${entry.char}</span>
+              <span class="char-meta">${entry.glyph ? `${entry.parts.length} 部件` : '無筆畫資料'}</span>
+            </div>
+          `;
+          const actions = document.createElement('div');
+          actions.style.cssText = 'display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;';
+          if (entry.glyph) {
+            if (entry.selectedIds.size >= 2) {
+              const mergeBtn = document.createElement('button');
+              mergeBtn.className = 'btn btn-xs btn-primary';
+              mergeBtn.textContent = `🔗 合併 (${entry.selectedIds.size})`;
+              mergeBtn.onclick = () => mergeSelected(entry);
+              actions.appendChild(mergeBtn);
+            }
+            const resetBtn = document.createElement('button');
+            resetBtn.className = 'btn btn-xs';
+            resetBtn.textContent = '↺ 還原';
+            resetBtn.onclick = () => resetEntry(entry);
+            actions.appendChild(resetBtn);
+          }
+          head.appendChild(actions);
+          card.appendChild(head);
+
+          if (!entry.glyph) {
+            const err = document.createElement('div');
+            err.className = 'hint-box';
+            err.style.cssText = 'background:var(--coral-bg);color:#a94435;border-color:#ebb8b0;';
+            err.textContent = entry.error || `找不到「${entry.char}」資料`;
+            card.appendChild(err);
+            list.appendChild(card);
+            continue;
+          }
+
+          const grid = document.createElement('div');
+          grid.className = 'comp-grid';
+          for (const part of entry.parts) {
+            const item = document.createElement('div');
+            const isSel = entry.selectedIds.has(part.uid);
+            item.className = `comp-item${isSel ? ' selected' : ''}`;
+            item.onclick = (ev) => {
+              if (ev.target.closest('button')) return;
+              if (entry.selectedIds.has(part.uid)) entry.selectedIds.delete(part.uid);
+              else entry.selectedIds.add(part.uid);
+              renderEditor();
+            };
+
+            item.innerHTML = `
+              <div class="comp-check">${isSel ? '✓' : ''}</div>
+              <div class="comp-thumb">${buildPartSvgString(entry.glyph, part.strokes, state.colorHint ? entry.color : '#3a3d3e', state.strokeWidth, state.style, 70, part.label)}</div>
+              <div class="comp-label" title="${part.label} (${part.strokes.length}畫)">${part.label} (${part.strokes.length}畫)</div>
+            `;
+            const btns = document.createElement('div');
+            btns.className = 'comp-btns';
+            const autoBtn = document.createElement('button');
+            autoBtn.className = 'comp-btn'; autoBtn.textContent = '✂ 拆細';
+            autoBtn.disabled = !canAutoSplit(part);
+            autoBtn.onclick = () => autoSplitPart(entry, part);
+            const manualBtn = document.createElement('button');
+            manualBtn.className = 'comp-btn'; manualBtn.textContent = '手動';
+            manualBtn.disabled = part.strokes.length < 2;
+            manualBtn.onclick = () => openSplitModal(entry, part);
+            btns.append(autoBtn, manualBtn);
+            item.appendChild(btns);
+            grid.appendChild(item);
+          }
+          card.appendChild(grid);
+          list.appendChild(card);
+        }
+      }
+
+      // Generate / load question
+      async function generateEntries(phrase, level = 'medium', customParts = null, savedPos = null) {
+        const cleaned = Array.from(phrase).filter(ch => /[\u3400-\u9FFF\uF900-\uFAFF]/.test(ch));
+        el('loadingOverlay').classList.remove('hidden');
+        el('loadingText').textContent = `載入 ${cleaned.length} 個文字的筆畫向量…`;
+
+        const newEntries = [];
+        for (let i = 0; i < cleaned.length; i++) {
+          const ch = cleaned[i];
+          const color = PALETTE[i % PALETTE.length];
+          try {
+            const glyph = await loadGlyph(ch);
+            const allIdx = glyph.medians.map((_, k) => k);
+            const tree = buildTree(ch, allIdx);
+            let parts;
+            if (customParts && Array.isArray(customParts[i]) && customParts[i].length) {
+              parts = customParts[i].map(cp => {
+                const key = [...cp.strokes].sort((a, b) => a - b).join(',');
+                const matchedNode = findTreeNodeByStrokes(tree, key);
+                return makePart(`e${i}`, cp.label, cp.strokes, matchedNode);
+              });
+            } else {
+              parts = decomposeByLevel(tree, level).map(n => makePart(`e${i}`, n.char || `${n.strokes.length}畫`, n.strokes, n));
+            }
+            newEntries.push({ id: `e${i}`, char: ch, color, glyph, tree, parts, selectedIds: new Set(), error: null });
+          } catch (err) {
+            newEntries.push({ id: `e${i}`, char: ch, color, glyph: null, tree: null, parts: [], selectedIds: new Set(), error: err.message });
+          }
+        }
+        state.entries = newEntries;
+        el('loadingOverlay').classList.add('hidden');
+        computePositions(savedPos);
+      }
+
+      async function loadQuestion(qId, savePrevious = true) {
+        if (savePrevious && state.activeQId) saveState();
+        const q = state.questions.find(item => item.id === qId) || state.questions[0];
+        if (!q) return;
+        state.activeQId = q.id;
+        state.seed = q.seed || Math.floor(Math.random() * 100000);
+        el('phraseInput').value = q.phrase || '';
+        el('hintInput').value = q.hint || '';
+        document.querySelectorAll('#levelControl button').forEach(b => b.classList.toggle('active', b.dataset.level === (q.level || 'medium')));
+        await generateEntries(q.phrase || '', q.level || 'medium', q.customParts || null, q.savedPos || null);
+        renderBank();
+        renderEditor();
+        renderCanvas();
+        if (state.stageOpen) {
+          state.stageReveal = false;
+          state.stageColorHint = false;
+          resetTimer();
+          renderStage();
+        }
+        saveState();
+      }
+
+      // Edit ops
+      function autoSplitPart(entry, part) {
+        if (!canAutoSplit(part)) return;
+        const idx = entry.parts.findIndex(p => p.uid === part.uid);
+        const newParts = part.treeNode.children.map(c => makePart(entry.id, c.char || `${c.strokes.length}畫`, c.strokes, c));
+        entry.selectedIds.delete(part.uid);
+        entry.parts.splice(idx, 1, ...newParts);
+        computePositions(null); renderEditor(); renderCanvas(); renderBank(); saveState();
+      }
+
+      function mergeSelected(entry) {
+        if (entry.selectedIds.size < 2) return;
+        const sel = entry.parts.filter(p => entry.selectedIds.has(p.uid));
+        const firstIdx = entry.parts.findIndex(p => entry.selectedIds.has(p.uid));
+        const mergedStrokes = Array.from(new Set(sel.flatMap(p => p.strokes))).sort((a, b) => a - b);
+        const matchedNode = findTreeNodeByStrokes(entry.tree, mergedStrokes.join(','));
+        const label = matchedNode && matchedNode.char ? matchedNode.char : sel.map(p => p.label).join('+');
+        entry.parts = entry.parts.filter(p => !entry.selectedIds.has(p.uid));
+        entry.parts.splice(firstIdx, 0, makePart(entry.id, label, mergedStrokes, matchedNode));
+        entry.selectedIds.clear();
+        computePositions(null); renderEditor(); renderCanvas(); renderBank(); saveState();
+      }
+
+      function resetEntry(entry) {
+        const q = getActiveQuestion();
+        const lvl = (q && q.level) || 'medium';
+        entry.selectedIds.clear();
+        entry.parts = decomposeByLevel(entry.tree, lvl).map(n => makePart(entry.id, n.char || `${n.strokes.length}畫`, n.strokes, n));
+        computePositions(null); renderEditor(); renderCanvas(); renderBank(); saveState();
+      }
+
+      // ================= FULLSCREEN STAGE / PROJECTOR MODE =================
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      }
+
+      function updateTimerUI() {
+        const d = el('timerDisplay');
+        const w = el('timerWidget');
+        const bar = el('stageTimerBar');
+        d.textContent = formatTime(state.timerRemaining);
+        const ratio = state.timerDuration > 0 ? Math.max(0, state.timerRemaining / state.timerDuration) : 0;
+        bar.style.width = `${(ratio * 100).toFixed(2)}%`;
+
+        w.classList.remove('warn', 'urgent');
+        bar.classList.remove('warn', 'urgent');
+        if (state.timerRemaining <= 10 && state.timerRemaining > 0) {
+          w.classList.add('urgent'); bar.classList.add('urgent');
+        } else if (state.timerRemaining === 0) {
+          w.classList.add('urgent'); bar.classList.add('urgent');
+        } else if (state.timerRemaining <= 20) {
+          w.classList.add('warn'); bar.classList.add('warn');
+        }
+        el('timerStartBtn').textContent = state.timerRunning ? '⏸ 暫停' : '▶ 開始';
+        el('soundToggleBtn').textContent = state.soundOn ? '🔊' : '🔇';
+        document.querySelectorAll('.timer-preset-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.sec) === state.timerDuration));
+      }
+
+      function pauseTimer() {
+        state.timerRunning = false;
+        clearInterval(state.timerHandle);
+        state.timerHandle = null;
+        updateTimerUI();
+      }
+
+      function toggleTimer() {
+        ensureAudio();
+        if (state.timerRunning) { pauseTimer(); return; }
+        if (state.timerRemaining <= 0) state.timerRemaining = state.timerDuration;
+        state.timerRunning = true;
+        updateTimerUI();
+        state.timerHandle = setInterval(() => {
+          state.timerRemaining -= 1;
+          if (state.timerRemaining <= 5 && state.timerRemaining > 0) playTick();
+          if (state.timerRemaining <= 0) {
+            state.timerRemaining = 0;
+            pauseTimer();
+            playTimeUp();
+          }
+          updateTimerUI();
+        }, 1000);
+      }
+
+      function resetTimer(newDuration = null) {
+        pauseTimer();
+        if (newDuration !== null) state.timerDuration = newDuration;
+        state.timerRemaining = state.timerDuration;
+        updateTimerUI();
+      }
+
+      function renderStage() {
+        const idx = state.questions.findIndex(q => q.id === state.activeQId);
+        const q = getActiveQuestion();
+        el('stageIndexBadge').textContent = `第 ${idx + 1} / ${state.questions.length} 題`;
+        const hintBadge = el('stageHintBadge');
+        if (q && q.hint) { hintBadge.textContent = `提示：${q.hint}`; hintBadge.classList.remove('hidden'); }
+        else hintBadge.classList.add('hidden');
+
+        el('teamAName').textContent = state.teamAName;
+        el('teamBName').textContent = state.teamBName;
+        el('teamAScore').textContent = state.teamAScore;
+        el('teamBScore').textContent = state.teamBScore;
+
+        const colorize = state.stageReveal || state.stageColorHint;
+        el('stageSvg').innerHTML = buildPuzzleSvgContent({ forExport: true, colorize, includeBg: true, draggable: false });
+
+        const banner = el('stageRevealBanner');
+        if (state.stageReveal && state.entries.length) {
+          banner.innerHTML = state.entries.map(e =>
+            `<span class="stage-reveal-char" style="color:${e.color};border-color:${e.color}">${e.char}</span>`
+          ).join('');
+          banner.classList.add('show');
+        } else {
+          banner.classList.remove('show');
+        }
+
+        el('stageRevealBtn').textContent = state.stageReveal ? '🙈 隱藏答案' : '✨ 揭曉答案';
+        el('stageColorHintBtn').classList.toggle('btn-primary', state.stageColorHint && !state.stageReveal);
+        el('stagePrevBtn').disabled = idx <= 0;
+        el('stageNextBtn').disabled = idx >= state.questions.length - 1;
+        updateTimerUI();
+      }
+
+      function openStage() {
+        saveState();
+        state.stageOpen = true;
+        state.stageReveal = false;
+        state.stageColorHint = false;
+        el('stageOverlay').classList.add('open');
+        resetTimer();
+        renderStage();
+      }
+
+      function closeStage() {
+        pauseTimer();
+        state.stageOpen = false;
+        el('stageOverlay').classList.remove('open');
+        if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      }
+
+      function toggleReveal() {
+        state.stageReveal = !state.stageReveal;
+        if (state.stageReveal) {
+          pauseTimer();
+          playRevealChime();
+        }
+        renderStage();
+      }
+
+      // Manual stroke split modal
+      function openSplitModal(entry, part) {
+        const half = Math.max(1, Math.floor(part.strokes.length / 2));
+        const assign = {};
+        part.strokes.forEach((sIdx, i) => { assign[sIdx] = i < half ? 'A' : 'B'; });
+        state.modal = { entry, part, assign };
+        el('modalTitle').textContent = `手動筆畫拆分：「${entry.char}」→ ${part.label}（${part.strokes.length} 畫）`;
+        el('splitModal').classList.add('open');
+        renderModal();
+      }
+
+      function closeSplitModal() { state.modal = null; el('splitModal').classList.remove('open'); }
+
+      function renderModal() {
+        const m = state.modal; if (!m) return;
+        const { entry, part, assign } = m;
+        const glyph = entry.glyph;
+        const bbox = getComponentBBox(glyph, part.strokes, 88);
+        const side = Math.max(bbox.w, bbox.h);
+        const vx = bbox.x - (side - bbox.w) / 2, vy = bbox.y - (side - bbox.h) / 2;
+        const svg = el('modalStrokeSvg');
+        svg.setAttribute('viewBox', `${vx.toFixed(1)} ${vy.toFixed(1)} ${side.toFixed(1)} ${side.toFixed(1)}`);
+
+        const ghost = part.strokes.map(sIdx => `<path d="${medianToPathD(glyph.medians[sIdx])}" fill="none" stroke="#e4ecea" stroke-width="${state.strokeWidth + 24}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+        const active = part.strokes.map((sIdx, oi) => {
+          const pts = glyph.medians[sIdx];
+          const col = assign[sIdx] === 'A' ? '#2b8679' : '#e06c5a';
+          const mid = pts[Math.floor(pts.length / 2)];
+          const mx = mid[0], my = 900 - mid[1];
+          const r = Math.max(20, side * 0.042);
+          return `<g class="stroke-hit" data-stroke="${sIdx}">
+            <path d="${medianToPathD(pts)}" fill="none" stroke="transparent" stroke-width="${state.strokeWidth + 46}" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="${medianToPathD(pts)}" fill="none" stroke="${col}" stroke-width="${state.strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="${mx}" cy="${my}" r="${r.toFixed(1)}" fill="#fff" stroke="${col}" stroke-width="5"/>
+            <text x="${mx}" y="${my + r * 0.35}" text-anchor="middle" font-size="${(r * 1.15).toFixed(1)}" font-weight="900" fill="${col}">${oi + 1}</text>
+          </g>`;
+        }).join('');
+        svg.innerHTML = ghost + active;
+        svg.querySelectorAll('.stroke-hit').forEach(node => {
+          node.onclick = () => { const s = Number(node.dataset.stroke); m.assign[s] = m.assign[s] === 'A' ? 'B' : 'A'; renderModal(); };
+        });
+
+        const gA = part.strokes.filter(s => assign[s] === 'A');
+        const gB = part.strokes.filter(s => assign[s] === 'B');
+        el('countA').textContent = gA.length; el('countB').textContent = gB.length;
+        el('previewSvgA').outerHTML = gA.length ? buildPartSvgString(glyph, gA, '#2b8679', state.strokeWidth, 'rounded', 70).replace('<svg ', '<svg id="previewSvgA" ') : '<svg id="previewSvgA" viewBox="0 0 100 100"></svg>';
+        el('previewSvgB').outerHTML = gB.length ? buildPartSvgString(glyph, gB, '#e06c5a', state.strokeWidth, 'rounded', 70).replace('<svg ', '<svg id="previewSvgB" ') : '<svg id="previewSvgB" viewBox="0 0 100 100"></svg>';
+        const ok = gA.length > 0 && gB.length > 0;
+        el('confirmSplitBtn').disabled = !ok;
+        el('modalWarn').textContent = ok ? '' : 'A 組與 B 組至少各需 1 筆畫';
+      }
+
+      // Drag on puzzle canvas
+      const puzzleSvg = el('puzzleSvg');
+      puzzleSvg.addEventListener('pointerdown', (e) => {
+        const grp = e.target.closest('.piece-group'); if (!grp) return;
+        const uid = grp.dataset.uid, pos = state.positions.get(uid); if (!pos) return;
+        const rect = puzzleSvg.getBoundingClientRect();
+        const pt = { x: (e.clientX - rect.left) * (800 / rect.width), y: (e.clientY - rect.top) * (800 / rect.height) };
+        state.drag = { uid, ox: pos.x - pt.x, oy: pos.y - pt.y, grp };
+        grp.classList.add('dragging');
+        puzzleSvg.setPointerCapture(e.pointerId);
+      });
+      puzzleSvg.addEventListener('pointermove', (e) => {
+        if (!state.drag) return;
+        const pos = state.positions.get(state.drag.uid); if (!pos) return;
+        const rect = puzzleSvg.getBoundingClientRect();
+        pos.x = Math.max(50, Math.min(750, (e.clientX - rect.left) * (800 / rect.width) + state.drag.ox));
+        pos.y = Math.max(50, Math.min(750, (e.clientY - rect.top) * (800 / rect.height) + state.drag.oy));
+        const bx = pos.bbox.x + pos.bbox.w / 2, by = pos.bbox.y + pos.bbox.h / 2;
+        state.drag.grp.setAttribute('transform', `translate(${pos.x.toFixed(2)}, ${pos.y.toFixed(2)}) rotate(${pos.rot || 0}) scale(${pos.scale.toFixed(4)}) translate(${(-bx).toFixed(2)}, ${(-by).toFixed(2)})`);
+      });
+      const endDrag = () => { if (state.drag) { state.drag.grp.classList.remove('dragging'); state.drag = null; saveState(); } };
+      puzzleSvg.addEventListener('pointerup', endDrag);
+      puzzleSvg.addEventListener('pointercancel', endDrag);
+
+      // Events
+      el('generateBtn').onclick = async () => {
+        const q = getActiveQuestion();
+        const txt = el('phraseInput').value.trim();
+        if (!q || !txt) return;
+        q.phrase = txt; q.customParts = null; q.savedPos = null;
+        await generateEntries(txt, q.level || 'medium', null, null);
+        renderBank(); renderEditor(); renderCanvas(); saveState();
+      };
+      el('phraseInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') el('generateBtn').click(); });
+      el('hintInput').oninput = () => { saveState(); renderBank(); };
+
+      document.querySelectorAll('#levelControl button').forEach(btn => {
+        btn.onclick = async () => {
+          document.querySelectorAll('#levelControl button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const q = getActiveQuestion(); if (!q) return;
+          q.level = btn.dataset.level; q.customParts = null; q.savedPos = null;
+          for (const e of state.entries) {
+            if (!e.glyph) continue;
+            e.selectedIds.clear();
+            e.parts = decomposeByLevel(e.tree, q.level).map(n => makePart(e.id, n.char || `${n.strokes.length}畫`, n.strokes, n));
+          }
+          computePositions(null); renderEditor(); renderCanvas(); renderBank(); saveState();
+        };
+      });
+
+      document.querySelectorAll('#layoutControl button').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('#layoutControl button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.layout = btn.dataset.layout;
+          computePositions(null); renderCanvas(); saveState();
+        };
+      });
+
+      el('rotateToggle').onchange = (e) => { state.rotate = e.target.checked; computePositions(null); renderCanvas(); saveState(); };
+      el('colorHintToggle').onchange = (e) => { state.colorHint = e.target.checked; renderEditor(); renderCanvas(); };
+      el('showAnswerToggle').onchange = (e) => { state.showAnswer = e.target.checked; renderCanvas(); };
+      el('transparentBgToggle').onchange = (e) => { state.transparentBg = e.target.checked; saveState(); };
+      el('fontBoldToggle').onchange = async (e) => { state.fontBold = e.target.checked; await ensurePresetLoaded(getActivePreset()); renderEditor(); renderCanvas(); saveState(); };
+      el('fontFitToggle').onchange = (e) => { state.fontFit = e.target.checked; renderEditor(); renderCanvas(); saveState(); };
+      el('strokeWidthSlider').oninput = (e) => { state.strokeWidth = Number(e.target.value); el('strokeWidthVal').textContent = state.strokeWidth; renderEditor(); renderCanvas(); saveState(); };
+      el('shuffleBtn').onclick = () => { state.seed = Math.floor(Math.random() * 1000000); computePositions(null); renderCanvas(); saveState(); };
+
+      // Bank management
+      el('addQuestionBtn').onclick = () => {
+        const id = `q_${Date.now()}`;
+        const newQ = { id, phrase: '夢想成真', hint: '', level: 'medium', seed: Math.floor(Math.random() * 100000) };
+        state.questions.push(newQ);
+        loadQuestion(id, true);
+        el('phraseInput').focus();
+        el('phraseInput').select();
+      };
+      el('exportBankBtn').onclick = () => {
+        saveState();
+        const blob = new Blob([JSON.stringify({ version: 1, questions: state.questions }, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.download = `說文解字_題庫備份_${new Date().toISOString().slice(0, 10)}.json`;
+        a.href = URL.createObjectURL(blob); a.click();
+        showToast('已匯出題庫備份 JSON');
+      };
+      el('importBankBtn').onclick = () => el('importBankFile').click();
+      el('importBankFile').onchange = async (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          const qs = Array.isArray(parsed) ? parsed : parsed.questions;
+          if (!Array.isArray(qs) || !qs.length) throw new Error('無效的題庫檔案');
+          state.questions = qs;
+          await loadQuestion(qs[0].id, false);
+          showToast(`成功匯入 ${qs.length} 題！`);
+        } catch (err) {
+          showToast(`匯入失敗：${err.message}`);
+        }
+        e.target.value = '';
+      };
+
+      // PNG Export buttons
+      el('exportPngBtn').onclick = () => downloadPng({ colorize: state.colorHint, transparent: state.transparentBg, withAnswerStrip: false });
+      el('exportAnswerPngBtn').onclick = () => downloadPng({ colorize: true, transparent: false, withAnswerStrip: true });
+      el('copyPngBtn').onclick = copyPngToClipboard;
+      el('batchExportBtn').onclick = batchExportAll;
+
+      // Stage controls
+      el('openStageBtn').onclick = openStage;
+      el('closeStageBtn').onclick = closeStage;
+      el('nativeFsBtn').onclick = () => {
+        if (!document.fullscreenElement) el('stageOverlay').requestFullscreen().catch(() => {});
+        else document.exitFullscreen().catch(() => {});
+      };
+      el('timerStartBtn').onclick = toggleTimer;
+      el('timerResetBtn').onclick = () => resetTimer();
+      el('soundToggleBtn').onclick = () => { state.soundOn = !state.soundOn; updateTimerUI(); saveState(); };
+      document.querySelectorAll('.timer-preset-btn').forEach(btn => { btn.onclick = () => resetTimer(Number(btn.dataset.sec)); });
+      document.querySelectorAll('.score-btn').forEach(btn => {
+        btn.onclick = () => {
+          const key = btn.dataset.team === 'a' ? 'teamAScore' : 'teamBScore';
+          state[key] = Math.max(0, state[key] + Number(btn.dataset.delta));
+          renderStage(); saveState();
+        };
+      });
+      el('teamAName').onclick = () => { const n = prompt('更改隊伍名稱：', state.teamAName); if (n) { state.teamAName = n.trim(); renderStage(); saveState(); } };
+      el('teamBName').onclick = () => { const n = prompt('更改隊伍名稱：', state.teamBName); if (n) { state.teamBName = n.trim(); renderStage(); saveState(); } };
+
+      el('stagePrevBtn').onclick = () => {
+        const i = state.questions.findIndex(q => q.id === state.activeQId);
+        if (i > 0) loadQuestion(state.questions[i - 1].id, true);
+      };
+      el('stageNextBtn').onclick = () => {
+        const i = state.questions.findIndex(q => q.id === state.activeQId);
+        if (i < state.questions.length - 1) loadQuestion(state.questions[i + 1].id, true);
+      };
+      el('stageShuffleBtn').onclick = () => { state.seed = Math.floor(Math.random() * 1000000); computePositions(null); renderCanvas(); renderStage(); saveState(); };
+      el('stageColorHintBtn').onclick = () => { state.stageColorHint = !state.stageColorHint; renderStage(); };
+      el('stageRevealBtn').onclick = toggleReveal;
+
+      // Keyboard shortcuts in stage mode
+      window.addEventListener('keydown', (e) => {
+        if (!state.stageOpen) return;
+        if (e.key === ' ') { e.preventDefault(); toggleTimer(); }
+        else if (e.key === 'Enter' || e.key === 'a' || e.key === 'A') { e.preventDefault(); toggleReveal(); }
+        else if (e.key === 'h' || e.key === 'H') { state.stageColorHint = !state.stageColorHint; renderStage(); }
+        else if (e.key === 's' || e.key === 'S') { el('stageShuffleBtn').click(); }
+        else if (e.key === 'ArrowLeft') { el('stagePrevBtn').click(); }
+        else if (e.key === 'ArrowRight') { el('stageNextBtn').click(); }
+        else if (e.key === 'Escape') { closeStage(); }
+      });
+
+      // Font compare modal
+      el('openCompareBtn').onclick = () => {
+        const grid = el('fontCompareGrid');
+        const sample = (el('phraseInput').value.trim() || '能動時限').slice(0, 4);
+        grid.innerHTML = '';
+        for (const f of FONT_PRESETS) {
+          if (f.mode === 'rounded') continue;
+          const card = document.createElement('div');
+          card.className = `font-compare-card${f.id === state.style ? ' active' : ''}`;
+          const fw = f.supportsBold ? f.boldWeight : f.normalWeight;
+          card.innerHTML = `
+            <div class="font-compare-head"><span class="font-compare-title">${f.name}</span><span class="font-compare-tag">${f.tag}</span></div>
+            <div class="font-compare-sample" style='font-family:${f.family};font-weight:${fw};'>
+              <div>${sample}</div><div style="font-size:25px;margin-top:4px;opacity:0.9;">阝 月 土 寸 口 力</div>
+            </div>`;
+          card.onclick = () => { selectFontPreset(f.id); el('compareModal').classList.remove('open'); };
+          grid.appendChild(card);
+        }
+        el('compareModal').classList.add('open');
+      };
+      el('closeCompareBtn').onclick = () => el('compareModal').classList.remove('open');
+      el('compareModal').onclick = (e) => { if (e.target === el('compareModal')) el('compareModal').classList.remove('open'); };
+
+      // Manual split modal events
+      el('closeModalBtn').onclick = closeSplitModal;
+      el('cancelSplitBtn').onclick = closeSplitModal;
+      el('splitHalfBtn').onclick = () => {
+        if (!state.modal) return;
+        const { part, assign } = state.modal;
+        const half = Math.max(1, Math.floor(part.strokes.length / 2));
+        part.strokes.forEach((s, i) => { assign[s] = i < half ? 'A' : 'B'; });
+        renderModal();
+      };
+      el('invertSplitBtn').onclick = () => {
+        if (!state.modal) return;
+        state.modal.part.strokes.forEach(s => { state.modal.assign[s] = state.modal.assign[s] === 'A' ? 'B' : 'A'; });
+        renderModal();
+      };
+      el('confirmSplitBtn').onclick = () => {
+        const m = state.modal; if (!m) return;
+        const gA = m.part.strokes.filter(s => m.assign[s] === 'A');
+        const gB = m.part.strokes.filter(s => m.assign[s] === 'B');
+        if (!gA.length || !gB.length) return;
+        const idx = m.entry.parts.findIndex(p => p.uid === m.part.uid);
+        if (idx !== -1) {
+          const nA = findTreeNodeByStrokes(m.entry.tree, gA.join(','));
+          const nB = findTreeNodeByStrokes(m.entry.tree, gB.join(','));
+          m.entry.selectedIds.delete(m.part.uid);
+          m.entry.parts.splice(idx, 1, makePart(m.entry.id, nA?.char || `${gA.length}畫`, gA, nA), makePart(m.entry.id, nB?.char || `${gB.length}畫`, gB, nB));
+        }
+        closeSplitModal();
+        computePositions(null); renderEditor(); renderCanvas(); renderBank(); saveState();
+      };
+
+      // Boot
+      loadState();
+      renderThemeSwatches();
+      renderFontGrid();
+      syncFontControls();
+      ensurePresetLoaded(getActivePreset()).finally(() => {
+        loadQuestion(state.activeQId, false);
+      });
+    })();
+  </script>
+</body>
+</html>
